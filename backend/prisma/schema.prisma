@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  profile   Profile?
+  meals     Meal[]
+  createdAt DateTime @default(now())
+}
+
+model Profile {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  age            Int
+  height         Float
+  weight         Float
+  targetWeight   Float
+  targetCalories Int
+  proteinTarget  Int
+  carbsTarget    Int
+  fatTarget      Int
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Meal {
+  id       Int      @id @default(autoincrement())
+  userId   Int
+  name     String
+  calories Int
+  protein  Int
+  carbs    Int
+  fats     Int
+  date     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
